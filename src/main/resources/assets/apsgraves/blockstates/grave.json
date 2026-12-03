@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "color=red,facing=north": {
+      "model": "apsgraves:block/grave_red"
+    },
+    "color=red,facing=east": {
+      "model": "apsgraves:block/grave_red",
+      "y": 90
+    },
+    "color=red,facing=south": {
+      "model": "apsgraves:block/grave_red",
+      "y": 180
+    },
+    "color=red,facing=west": {
+      "model": "apsgraves:block/grave_red",
+      "y": 270
+    },
+    "color=orange,facing=north": {
+      "model": "apsgraves:block/grave_orange"
+    },
+    "color=orange,facing=east": {
+      "model": "apsgraves:block/grave_orange",
+      "y": 90
+    },
+    "color=orange,facing=south": {
+      "model": "apsgraves:block/grave_orange",
+      "y": 180
+    },
+    "color=orange,facing=west": {
+      "model": "apsgraves:block/grave_orange",
+      "y": 270
+    },
+    "color=yellow,facing=north": {
+      "model": "apsgraves:block/grave_yellow"
+    },
+    "color=yellow,facing=east": {
+      "model": "apsgraves:block/grave_yellow",
+      "y": 90
+    },
+    "color=yellow,facing=south": {
+      "model": "apsgraves:block/grave_yellow",
+      "y": 180
+    },
+    "color=yellow,facing=west": {
+      "model": "apsgraves:block/grave_yellow",
+      "y": 270
+    },
+    "color=green,facing=north": {
+      "model": "apsgraves:block/grave_green"
+    },
+    "color=green,facing=east": {
+      "model": "apsgraves:block/grave_green",
+      "y": 90
+    },
+    "color=green,facing=south": {
+      "model": "apsgraves:block/grave_green",
+      "y": 180
+    },
+    "color=green,facing=west": {
+      "model": "apsgraves:block/grave_green",
+      "y": 270
+    },
+    "color=blue,facing=north": {
+      "model": "apsgraves:block/grave_blue"
+    },
+    "color=blue,facing=east": {
+      "model": "apsgraves:block/grave_blue",
+      "y": 90
+    },
+    "color=blue,facing=south": {
+      "model": "apsgraves:block/grave_blue",
+      "y": 180
+    },
+    "color=blue,facing=west": {
+      "model": "apsgraves:block/grave_blue",
+      "y": 270
+    },
+    "color=indigo,facing=north": {
+      "model": "apsgraves:block/grave_indigo"
+    },
+    "color=indigo,facing=east": {
+      "model": "apsgraves:block/grave_indigo",
+      "y": 90
+    },
+    "color=indigo,facing=south": {
+      "model": "apsgraves:block/grave_indigo",
+      "y": 180
+    },
+    "color=indigo,facing=west": {
+      "model": "apsgraves:block/grave_indigo",
+      "y": 270
+    },
+    "color=violet,facing=north": {
+      "model": "apsgraves:block/grave_violet"
+    },
+    "color=violet,facing=east": {
+      "model": "apsgraves:block/grave_violet",
+      "y": 90
+    },
+    "color=violet,facing=south": {
+      "model": "apsgraves:block/grave_violet",
+      "y": 180
+    },
+    "color=violet,facing=west": {
+      "model": "apsgraves:block/grave_violet",
+      "y": 270
+    },
+    "color=shiny,facing=north": {
+      "model": "apsgraves:block/grave_shiny"
+    },
+    "color=shiny,facing=east": {
+      "model": "apsgraves:block/grave_shiny",
+      "y": 90
+    },
+    "color=shiny,facing=south": {
+      "model": "apsgraves:block/grave_shiny",
+      "y": 180
+    },
+    "color=shiny,facing=west": {
+      "model": "apsgraves:block/grave_shiny",
+      "y": 270
+    }
+  }
+}

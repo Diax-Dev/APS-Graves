@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "apsgraves",
+  "version": "${version}",
+  "name": "APS Graves",
+  "description": "Spawns a crashed Minior grave on death that holds your items and experience.",
+  "authors": ["diax"],
+  "license": "CC0-1.0",
+  "icon": "assets/apsgraves/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["diax.apsgraves.APS_Graves"],
+    "client": ["diax.apsgraves.client.APS_GravesClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "accessories": "*"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "color=red": {
+      "model": "apsgraves:block/shell_red"
+    },
+    "color=orange": {
+      "model": "apsgraves:block/shell_orange"
+    },
+    "color=yellow": {
+      "model": "apsgraves:block/shell_yellow"
+    },
+    "color=green": {
+      "model": "apsgraves:block/shell_green"
+    },
+    "color=blue": {
+      "model": "apsgraves:block/shell_blue"
+    },
+    "color=indigo": {
+      "model": "apsgraves:block/shell_indigo"
+    },
+    "color=violet": {
+      "model": "apsgraves:block/shell_violet"
+    },
+    "color=shiny": {
+      "model": "apsgraves:block/shell_shiny"
+    }
+  }
+}
