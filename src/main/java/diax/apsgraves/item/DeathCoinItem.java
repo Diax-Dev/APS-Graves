@@ -1,6 +1,7 @@
 package diax.apsgraves.item;
 
 import diax.apsgraves.config.GraveConfig;
+import diax.apsgraves.network.ModNetwork;
 import diax.apsgraves.util.GraveManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -20,6 +21,10 @@ public class DeathCoinItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (world.isClient || !(user instanceof ServerPlayerEntity player)) {
+            return TypedActionResult.success(stack);
+        }
+        if (GraveConfig.get().coinOpensLog) {
+            ModNetwork.sendLog(player);
             return TypedActionResult.success(stack);
         }
         if (!GraveConfig.get().coinRemoteClaim) {

@@ -18,6 +18,25 @@ final class AccessoriesImpl {
     private AccessoriesImpl() {
     }
 
+    static int count(ServerPlayerEntity player) {
+        AccessoriesCapability capability = AccessoriesCapability.get(player);
+        if (capability == null) return 0;
+        int total = 0;
+        for (AccessoriesContainer container : capability.getContainers().values()) {
+            Inventory worn = container.getAccessories();
+            for (int i = 0; i < worn.size(); i++) {
+                if (!worn.getStack(i).isEmpty()) total++;
+            }
+            Inventory cosmetic = container.getCosmeticAccessories();
+            if (cosmetic != null) {
+                for (int i = 0; i < cosmetic.size(); i++) {
+                    if (!cosmetic.getStack(i).isEmpty()) total++;
+                }
+            }
+        }
+        return total;
+    }
+
     static boolean hasAny(ServerPlayerEntity player) {
         AccessoriesCapability capability = AccessoriesCapability.get(player);
         if (capability == null) return false;
@@ -61,20 +80,25 @@ final class AccessoriesImpl {
                 continue;
             }
             if (out.size() >= capacity) continue;
-            out.add(new AccessoriesBridge.Captured(type, i, cosmetic, stack.copy()));
+            out.add(new AccessoriesBridge.Captured(AccessoriesBridge.SOURCE_ACCESSORIES, type, i, cosmetic, stack.copy()));
             inventory.setStack(i, ItemStack.EMPTY);
         }
     }
 
-    static boolean restore(ServerPlayerEntity player, GraveBlockEntity.AccessoryRef ref, ItemStack stack) {
+    static AccessoriesBridge.Restore restore(ServerPlayerEntity player, GraveBlockEntity.AccessoryRef ref, ItemStack stack, boolean swap) {
         AccessoriesCapability capability = AccessoriesCapability.get(player);
-        if (capability == null) return false;
+        if (capability == null) return AccessoriesBridge.Restore.NONE;
         AccessoriesContainer container = capability.getContainers().get(ref.type());
-        if (container == null) return false;
+        if (container == null) return AccessoriesBridge.Restore.NONE;
         Inventory target = ref.cosmetic() ? container.getCosmeticAccessories() : container.getAccessories();
-        if (target == null || ref.index() < 0 || ref.index() >= target.size()) return false;
-        if (!target.getStack(ref.index()).isEmpty()) return false;
+        if (target == null || ref.index() < 0 || ref.index() >= target.size()) return AccessoriesBridge.Restore.NONE;
+        ItemStack current = target.getStack(ref.index());
+        if (current.isEmpty()) {
+            target.setStack(ref.index(), stack);
+            return new AccessoriesBridge.Restore(true, ItemStack.EMPTY);
+        }
+        if (!swap) return AccessoriesBridge.Restore.NONE;
         target.setStack(ref.index(), stack);
-        return true;
+        return new AccessoriesBridge.Restore(true, current);
     }
 }

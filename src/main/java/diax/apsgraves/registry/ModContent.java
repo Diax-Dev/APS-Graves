@@ -5,6 +5,7 @@ import diax.apsgraves.block.GraveBlock;
 import diax.apsgraves.block.GraveBlockEntity;
 import diax.apsgraves.block.GraveShellBlock;
 import diax.apsgraves.item.DeathCoinItem;
+import diax.apsgraves.item.GraveCompassItem;
 import diax.apsgraves.screen.GraveScreenHandler;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -45,6 +46,12 @@ public final class ModContent {
             new DeathCoinItem(new Item.Settings().maxCount(16))
     );
 
+    public static final Item GRAVE_COMPASS = Registry.register(
+            Registries.ITEM,
+            Identifier.of(APS_Graves.MOD_ID, "grave_compass"),
+            new GraveCompassItem(new Item.Settings().maxCount(1))
+    );
+
     public static final BlockEntityType<GraveBlockEntity> GRAVE_BLOCK_ENTITY = Registry.register(
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(APS_Graves.MOD_ID, "grave"),
@@ -61,7 +68,10 @@ public final class ModContent {
     }
 
     public static void init() {
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> entries.add(DEATH_COIN));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
+            entries.add(DEATH_COIN);
+            entries.add(GRAVE_COMPASS);
+        });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> entries.add(GRAVE_ITEM));
     }
 }

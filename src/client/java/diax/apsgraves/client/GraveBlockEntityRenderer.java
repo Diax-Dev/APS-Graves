@@ -8,6 +8,7 @@ import diax.apsgraves.registry.ModContent;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -17,9 +18,11 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+
 
 @Environment(EnvType.CLIENT)
 public class GraveBlockEntityRenderer implements BlockEntityRenderer<GraveBlockEntity> {
@@ -37,6 +40,26 @@ public class GraveBlockEntityRenderer implements BlockEntityRenderer<GraveBlockE
         MinecraftClient client = MinecraftClient.getInstance();
         BlockState graveState = entity.getCachedState();
         float facing = graveState.get(GraveBlock.FACING).asRotation();
+
+        float fall = fallFactor(entity, tickDelta, config, client);
+        if (fall > 0.0F) {
+            float dx = config.meteorSlide * fall;
+            float dy = config.meteorHeight * fall;
+            float dz = config.meteorSlide * fall * 0.5F;
+            matrices.push();
+            matrices.translate(dx, dy, dz);
+            renderShell(graveState, facing, config, client, matrices, vertexConsumers, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay);
+            matrices.pop();
+            Random random = client.world.getRandom();
+            if (random.nextFloat() < 0.6F) {
+                double px = entity.getPos().getX() + 0.5 + dx;
+                double py = entity.getPos().getY() + 0.5 + dy;
+                double pz = entity.getPos().getZ() + 0.5 + dz;
+                client.world.addParticle(ParticleTypes.FLAME, px, py, pz, (random.nextDouble() - 0.5) * 0.05, 0.02, (random.nextDouble() - 0.5) * 0.05);
+                client.world.addParticle(ParticleTypes.LARGE_SMOKE, px, py + 0.3, pz, 0.0, 0.03, 0.0);
+            }
+            return;
+        }
 
         renderShell(graveState, facing, config, client, matrices, vertexConsumers, light, overlay);
 
@@ -66,6 +89,17 @@ public class GraveBlockEntityRenderer implements BlockEntityRenderer<GraveBlockE
         VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(textures.texture()));
         model.render(matrices, consumer, light, overlay, 0xFFFFFFFF);
         matrices.pop();
+    }
+
+    private float fallFactor(GraveBlockEntity entity, float tickDelta, ClientConfig config, MinecraftClient client) {
+        if (!config.meteorAnimation || client.world == null) return 0.0F;
+        int delay = entity.getLandDelay();
+        long landed = entity.getLandedAt();
+        if (delay <= 0 || landed <= 0) return 0.0F;
+        float age = client.world.getTime() + tickDelta - landed;
+        if (age < 0.0F || age >= delay) return 0.0F;
+        float remaining = 1.0F - age / delay;
+        return remaining * remaining;
     }
 
     private void renderShell(BlockState graveState, float facing, ClientConfig config, MinecraftClient client, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {

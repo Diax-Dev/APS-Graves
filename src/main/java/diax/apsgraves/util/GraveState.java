@@ -21,9 +21,15 @@ import java.util.Map;
 import java.util.UUID;
 
 public class GraveState extends PersistentState {
-    public record Entry(BlockPos pos, RegistryKey<World> dimension, long time, GraveColor color) {
+    public static final int DATA_VERSION = 2;
+
+    public record Entry(UUID id, BlockPos pos, RegistryKey<World> dimension, long time, GraveColor color, String causeType, String epitaphKey, UUID linkedTo) {
         public boolean matches(RegistryKey<World> key, BlockPos other) {
             return dimension.equals(key) && pos.equals(other);
+        }
+
+        public Entry withColor(GraveColor newColor) {
+            return new Entry(id, pos, dimension, time, newColor, causeType, epitaphKey, linkedTo);
         }
     }
 
@@ -65,6 +71,44 @@ public class GraveState extends PersistentState {
         if (changed) markDirty();
     }
 
+    public Map<UUID, List<Entry>> all() {
+        Map<UUID, List<Entry>> copy = new HashMap<>();
+        for (Map.Entry<UUID, List<Entry>> entry : graves.entrySet()) {
+            copy.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
+        return copy;
+    }
+
+    public void replace(UUID player, Entry old, Entry replacement) {
+        List<Entry> list = graves.get(player);
+        if (list == null) return;
+        int index = list.indexOf(old);
+        if (index >= 0) {
+            list.set(index, replacement);
+            markDirty();
+        }
+    }
+
+    public record Located(UUID owner, Entry entry) {
+    }
+
+    public Located findById(UUID id) {
+        for (Map.Entry<UUID, List<Entry>> owner : graves.entrySet()) {
+            for (Entry entry : owner.getValue()) {
+                if (entry.id().equals(id)) return new Located(owner.getKey(), entry);
+            }
+        }
+        return null;
+    }
+
+    public List<Entry> children(UUID owner, UUID parent) {
+        List<Entry> result = new ArrayList<>();
+        for (Entry entry : graves.getOrDefault(owner, new ArrayList<>())) {
+            if (parent.equals(entry.linkedTo())) result.add(entry);
+        }
+        return result;
+    }
+
     public GraveColor getLastColor(UUID player) {
         return lastColors.get(player);
     }
@@ -90,6 +134,10 @@ public class GraveState extends PersistentState {
                 tag.putString("Dimension", entry.dimension().getValue().toString());
                 tag.putLong("Time", entry.time());
                 tag.putString("Color", entry.color().asString());
+                tag.putUuid("Id", entry.id());
+                tag.putString("Cause", entry.causeType() == null ? "other" : entry.causeType());
+                tag.putString("Epitaph", entry.epitaphKey() == null ? "" : entry.epitaphKey());
+                if (entry.linkedTo() != null) tag.putUuid("Link", entry.linkedTo());
                 list.add(tag);
             }
             playerTag.put("Graves", list);
@@ -99,6 +147,7 @@ public class GraveState extends PersistentState {
         }
         nbt.put("Players", players);
         nbt.putInt("Sequence", sequence);
+        nbt.putInt("DataVersion", DATA_VERSION);
         return nbt;
     }
 
@@ -117,12 +166,14 @@ public class GraveState extends PersistentState {
                 Identifier dimension = Identifier.tryParse(tag.getString("Dimension"));
                 if (dimension == null) continue;
                 GraveColor color = GraveColor.byName(tag.getString("Color"));
-                entries.add(new Entry(
-                        new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z")),
-                        RegistryKey.of(RegistryKeys.WORLD, dimension),
-                        tag.getLong("Time"),
-                        color == null ? GraveColor.RED : color
-                ));
+                BlockPos pos = new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
+                RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, dimension);
+                long time = tag.getLong("Time");
+                UUID graveId = tag.containsUuid("Id") ? tag.getUuid("Id") : GraveIds.legacy(key, pos, time);
+                String cause = tag.contains("Cause") ? tag.getString("Cause") : "other";
+                String epitaph = tag.getString("Epitaph");
+                UUID link = tag.containsUuid("Link") ? tag.getUuid("Link") : null;
+                entries.add(new Entry(graveId, pos, key, time, color == null ? GraveColor.RED : color, cause, epitaph, link));
             }
             if (!entries.isEmpty()) state.graves.put(id, entries);
             GraveColor last = GraveColor.byName(playerTag.getString("Last"));

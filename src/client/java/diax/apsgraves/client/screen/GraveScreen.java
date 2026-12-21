@@ -1,15 +1,24 @@
 package diax.apsgraves.client.screen;
 
 import diax.apsgraves.APS_Graves;
+import diax.apsgraves.client.ClientConfig;
+import diax.apsgraves.client.widget.Panel;
 import diax.apsgraves.client.widget.PngButton;
+import diax.apsgraves.network.GraveInfoPayload;
+import diax.apsgraves.util.Epitaphs;
 import diax.apsgraves.screen.GraveScreenHandler;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Environment(EnvType.CLIENT)
 public class GraveScreen extends HandledScreen<GraveScreenHandler> {
@@ -17,6 +26,7 @@ public class GraveScreen extends HandledScreen<GraveScreenHandler> {
     private PngButton xpButton;
     private PngButton previousButton;
     private PngButton nextButton;
+    private GraveInfoPayload info;
 
     public GraveScreen(GraveScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
@@ -54,6 +64,7 @@ public class GraveScreen extends HandledScreen<GraveScreenHandler> {
     @Override
     protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
         context.drawTexture(TEXTURE, x, y, 0, 0, backgroundWidth, backgroundHeight);
+        drawInfo(context);
     }
 
     @Override
@@ -73,10 +84,66 @@ public class GraveScreen extends HandledScreen<GraveScreenHandler> {
         }
     }
 
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        super.render(context, mouseX, mouseY, delta);
-        drawMouseoverTooltip(context, mouseX, mouseY);
+    public void setInfo(GraveInfoPayload payload) {
+        this.info = payload;
+    }
+
+    private void drawInfo(DrawContext context) {
+        if (info == null || !ClientConfig.get().showGraveInfoPanel) return;
+        int panelWidth = 118;
+        int textWidth = panelWidth - 14;
+        int panelX = x + backgroundWidth + 4;
+        if (panelX + panelWidth > width) panelX = x - panelWidth - 4;
+        if (panelX < 0) return;
+
+        List<OrderedText> lines = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        if (!info.deathMessage().isEmpty()) {
+            for (OrderedText line : textRenderer.wrapLines(Text.literal(info.deathMessage()), textWidth)) {
+                lines.add(line);
+                colors.add(0xFFFFFF);
+            }
+        }
+        Text epitaph = Epitaphs.toText(info.epitaph());
+        if (!epitaph.getString().isEmpty()) {
+            lines.add(OrderedText.EMPTY);
+            colors.add(0xAAAAAA);
+            for (OrderedText line : textRenderer.wrapLines(Text.literal("\"").append(epitaph).append("\"").formatted(Formatting.ITALIC), textWidth)) {
+                lines.add(line);
+                colors.add(0xAAAAAA);
+            }
+        }
+        if (!info.noteNames().isEmpty()) {
+            lines.add(OrderedText.EMPTY);
+            colors.add(0xFFFFFF);
+            lines.add(Text.translatable("gui.apsgraves.notes").formatted(Formatting.UNDERLINE).asOrderedText());
+            colors.add(0xFFE9A0);
+            for (int i = 0; i < info.noteNames().size(); i++) {
+                for (OrderedText line : textRenderer.wrapLines(Text.literal(info.noteNames().get(i) + ": " + info.noteTexts().get(i)), textWidth)) {
+                    lines.add(line);
+                    colors.add(0xFFE9A0);
+                }
+            }
+        } else if (info.canNote()) {
+            lines.add(OrderedText.EMPTY);
+            colors.add(0x888888);
+            for (OrderedText line : textRenderer.wrapLines(Text.translatable("gui.apsgraves.note_hint"), textWidth)) {
+                lines.add(line);
+                colors.add(0x888888);
+            }
+        }
+
+        int panelHeight = 30 + lines.size() * 10 + 6;
+        panelHeight = Math.min(panelHeight, backgroundHeight);
+        Panel.draw(context, panelX, y, panelWidth, panelHeight);
+        Panel.causeIcon(context, panelX + 6, y + 6, info.cause());
+        context.drawText(textRenderer, Text.translatable("cause.apsgraves." + info.cause()), panelX + 26, y + 10, 0x404040, false);
+        int lineY = y + 28;
+        int limit = y + panelHeight - 10;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lineY > limit) break;
+            context.drawText(textRenderer, lines.get(i), panelX + 7, lineY, colors.get(i), false);
+            lineY += 10;
+        }
     }
 }

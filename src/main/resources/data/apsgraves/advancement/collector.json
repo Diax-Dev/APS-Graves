@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "apsgraves:death_coin"
+    },
+    "title": {
+      "translate": "advancement.apsgraves.collector.title"
+    },
+    "description": {
+      "translate": "advancement.apsgraves.collector.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "apsgraves:shiny_find"
+}

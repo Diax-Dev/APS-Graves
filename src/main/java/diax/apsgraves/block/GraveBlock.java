@@ -39,7 +39,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.explosion.Explosion;
+import net.minecraft.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiConsumer;
 
 public class GraveBlock extends BlockWithEntity implements Waterloggable {
     public static final MapCodec<GraveBlock> CODEC = createCodec(GraveBlock::new);
@@ -137,6 +141,11 @@ public class GraveBlock extends BlockWithEntity implements Waterloggable {
         if (!(player instanceof ServerPlayerEntity serverPlayer)) return ActionResult.PASS;
         if (!(world.getBlockEntity(pos) instanceof GraveBlockEntity grave)) return ActionResult.PASS;
 
+        if (!grave.isVerified() && world instanceof ServerWorld serverWorld
+                && GraveManager.verify(serverWorld, pos, grave, true) == GraveManager.Integrity.NEUTRALISED) {
+            return ActionResult.CONSUME;
+        }
+
         if (!grave.canOpen(serverPlayer)) {
             serverPlayer.sendMessage(Text.translatable("message.apsgraves.not_yours"), true);
             return ActionResult.CONSUME;
@@ -149,8 +158,19 @@ public class GraveBlock extends BlockWithEntity implements Waterloggable {
             return ActionResult.CONSUME;
         }
 
-        serverPlayer.openHandledScreen(grave);
+        GraveManager.openGrave(serverPlayer, grave);
         return ActionResult.CONSUME;
+    }
+
+    @Override
+    protected void onExploded(BlockState state, World world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {
+        if (GraveConfig.get().explosionProof) return;
+        super.onExploded(state, world, pos, explosion, stackMerger);
+    }
+
+    @Override
+    public boolean shouldDropItemsOnExplosion(Explosion explosion) {
+        return false;
     }
 
     @Override

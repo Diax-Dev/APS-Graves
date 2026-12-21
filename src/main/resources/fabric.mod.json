@@ -10,7 +10,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["diax.apsgraves.APS_Graves"],
-    "client": ["diax.apsgraves.client.APS_GravesClient"]
+    "client": ["diax.apsgraves.client.APS_GravesClient"],
+    "modmenu": ["diax.apsgraves.client.ModMenuIntegration"]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
@@ -19,6 +20,7 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "accessories": "*"
+    "accessories": "*",
+    "modmenu": "*"
   }
 }

@@ -15,6 +15,7 @@ public class APS_GravesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientConfig.load();
+        ClientNetworking.init();
         BlockEntityRendererFactories.register(ModContent.GRAVE_BLOCK_ENTITY, GraveBlockEntityRenderer::new);
         HandledScreens.register(ModContent.GRAVE_SCREEN_HANDLER, GraveScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.GRAVE_BLOCK, RenderLayer.getCutout());

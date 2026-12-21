@@ -30,6 +30,10 @@ public class ClientConfig {
     public float shellScale = 1.0f;
     public float shellYOffset = 0.0f;
     public int shellRenderDistance = 128;
+    public boolean meteorAnimation = true;
+    public float meteorHeight = 24.0f;
+    public float meteorSlide = 10.0f;
+    public boolean showGraveInfoPanel = true;
 
     public static ClientConfig get() {
         return instance;
@@ -54,6 +58,11 @@ public class ClientConfig {
         instance.maxRenderDistance = Math.max(8, instance.maxRenderDistance);
         instance.shellScale = Math.max(0.25f, Math.min(6.0f, instance.shellScale));
         instance.shellRenderDistance = Math.max(16, instance.shellRenderDistance);
+        save();
+    }
+
+    public static void save() {
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("apsgraves_client.json");
         try {
             Files.createDirectories(path.getParent());
             try (Writer writer = Files.newBufferedWriter(path)) {
